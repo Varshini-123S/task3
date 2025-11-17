@@ -1,0 +1,79 @@
+mkdir book-api
+cd book-api
+npm init -y
+npm install express
+// Import Express
+const express = require("express");
+
+// Create app
+const app = express();
+
+// Middleware to parse JSON
+app.use(express.json());
+
+// In-memory storage for books
+let books = [
+    { id: 1, title: "The Alchemist", author: "Paulo Coelho" },
+    { id: 2, title: "Wings of Fire", author: "A.P.J. Abdul Kalam" }
+];
+
+// ------------------------------
+// GET all books
+// ------------------------------
+app.get("/books", (req, res) => {
+    res.status(200).json(books);
+});
+
+// ------------------------------
+// POST - Add a new book
+// ------------------------------
+app.post("/books", (req, res) => {
+    const newBook = {
+        id: books.length + 1,          // auto generate id
+        title: req.body.title,
+        author: req.body.author
+    };
+
+    books.push(newBook);
+    res.status(201).json({
+        message: "Book added successfully!",
+        book: newBook
+    });
+});
+
+// ------------------------------
+// PUT - Update a book by ID
+// ------------------------------
+app.put("/books/:id", (req, res) => {
+    const id = parseInt(req.params.id);
+    const book = books.find(b => b.id === id);
+
+    if (!book) {
+        return res.status(404).json({ message: "Book not found" });
+    }
+
+    book.title = req.body.title || book.title;
+    book.author = req.body.author || book.author;
+
+    res.status(200).json({
+        message: "Book updated successfully!",
+        book: book
+    });
+});
+
+// ------------------------------
+// DELETE - Remove a book by ID
+// ------------------------------
+app.delete("/books/:id", (req, res) => {
+    const id = parseInt(req.params.id);
+    books = books.filter(b => b.id !== id);
+
+    res.status(200).json({
+        message: "Book deleted successfully!"
+    });
+});
+
+// Start server
+app.listen(3000, () => {
+    console.log("Server running on http://localhost:3000");
+});
